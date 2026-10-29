@@ -1,5 +1,8 @@
 # 8.4 In-Memory VectorStore with Semantic Search
 from dataclasses import dataclass, field
+import json
+from pathlib import Path
+import sqlite3
 from typing import Optional
 
 import numpy as np
@@ -30,10 +33,42 @@ class SearchResult:
 class VectorStore:
     """Small in-memory semantic index backed by a local sentence transformer."""
 
-    def __init__(self, embed_model: str = MODEL_NAME):
+    def __init__(
+        self,
+        embed_model: str = MODEL_NAME,
+        db_path: str | Path = Path(__file__).with_name("vector_store.sqlite3"),
+    ):
         self._model = SentenceTransformer(embed_model)
         self._documents: list[Document] = []
         self._matrix: Optional[np.ndarray] = None
+        self._db_path = Path(db_path)
+        self._db_path.parent.mkdir(parents=True, exist_ok=True)
+        with self._connect() as connection:
+            connection.execute(
+                "CREATE TABLE IF NOT EXISTS documents ("
+                "id TEXT PRIMARY KEY, "
+                "text TEXT NOT NULL, "
+                "metadata TEXT NOT NULL, "
+                "embedding BLOB NOT NULL)"
+            )
+            rows = connection.execute(
+                "SELECT id, text, metadata, embedding FROM documents ORDER BY rowid"
+            ).fetchall()
+
+        for doc_id, text, metadata, embedding in rows:
+            vector = np.frombuffer(embedding, dtype=np.float32).copy()
+            self._documents.append(
+                Document(
+                    id=doc_id,
+                    text=text,
+                    metadata=json.loads(metadata),
+                    embedding=vector,
+                )
+            )
+        self._rebuild_matrix()
+
+    def _connect(self) -> sqlite3.Connection:
+        return sqlite3.connect(self._db_path)
 
     def _rebuild_matrix(self) -> None:
         if not self._documents:
@@ -45,10 +80,29 @@ class VectorStore:
         if not documents:
             return
 
+        existing_ids = {document.id for document in self._documents}
+        new_ids = [document.id for document in documents]
+        if len(set(new_ids)) != len(new_ids) or existing_ids.intersection(new_ids):
+            raise ValueError("Document IDs must be unique in the vector store.")
+
         vectors = embed_batch([document.text for document in documents], self._model)
         norms = np.linalg.norm(vectors, axis=1, keepdims=True)
         norms = np.where(norms == 0, 1, norms)
         normed = (vectors / norms).astype(np.float32)
+
+        with self._connect() as connection:
+            connection.executemany(
+                "INSERT INTO documents (id, text, metadata, embedding) VALUES (?, ?, ?, ?)",
+                [
+                    (
+                        doc.id,
+                        doc.text,
+                        json.dumps(doc.metadata, ensure_ascii=False),
+                        vector.tobytes(),
+                    )
+                    for doc, vector in zip(documents, normed)
+                ],
+            )
 
         for doc, vec in zip(documents, normed):
             doc.embedding = vec
@@ -60,6 +114,12 @@ class VectorStore:
         """Delete a document by ID and rebuild the aligned embedding matrix."""
         for index, document in enumerate(self._documents):
             if document.id == doc_id:
+                with self._connect() as connection:
+                    cursor = connection.execute(
+                        "DELETE FROM documents WHERE id = ?", (doc_id,)
+                    )
+                    if cursor.rowcount == 0:
+                        raise KeyError(f"Document not found: {doc_id}")
                 deleted = self._documents.pop(index)
                 self._rebuild_matrix()
                 return deleted
@@ -72,6 +132,13 @@ class VectorStore:
                 vector = embed_batch([new_text], self._model)[0]
                 norm = np.linalg.norm(vector)
                 normalized = (vector / norm if norm else vector).astype(np.float32)
+                with self._connect() as connection:
+                    cursor = connection.execute(
+                        "UPDATE documents SET text = ?, embedding = ? WHERE id = ?",
+                        (new_text, normalized.tobytes(), doc_id),
+                    )
+                    if cursor.rowcount == 0:
+                        raise KeyError(f"Document not found: {doc_id}")
                 document.text = new_text
                 document.embedding = normalized
                 if self._matrix is not None:

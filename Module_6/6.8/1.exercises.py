@@ -2,6 +2,7 @@
 import asyncio
 import os
 import time
+from datetime import datetime
 from pathlib import Path
 from time import perf_counter
 from unittest.mock import Mock, call, patch
@@ -59,24 +60,47 @@ def retry_on_rate_limit(
 		raise ValueError("max_retries cannot be negative.")
 
 	for attempt in range(max_retries + 1):
+		attempt_number = attempt + 1
+		timestamp = datetime.now().strftime("%H:%M:%S")
+		print(
+			f"[{timestamp}] Request {attempt_number}/{max_retries + 1} "
+			f"| model={model} | status=trying",
+			flush=True,
+		)
 		try:
 			if hasattr(client, "messages"):
-				return client.messages.create(
+				response = client.messages.create(
 					model=model,
 					max_tokens=max_tokens,
 					messages=messages,
 				)
-			if hasattr(client, "chat"):
-				return client.chat.completions.create(
+			elif hasattr(client, "chat"):
+				response = client.chat.completions.create(
 					model=model,
 					max_tokens=max_tokens,
 					messages=messages,
 				)
-			raise TypeError("client must be an Anthropic or OpenAI-compatible client.")
-		except RATE_LIMIT_ERRORS:
+			else:
+				raise TypeError("client must be an Anthropic or OpenAI-compatible client.")
+			print(
+				f"[{datetime.now().strftime('%H:%M:%S')}] "
+				f"Request {attempt_number}/{max_retries + 1} | status=success",
+				flush=True,
+			)
+			return response
+		except RATE_LIMIT_ERRORS as error:
+			print(
+				f"[{datetime.now().strftime('%H:%M:%S')}] "
+				f"Request {attempt_number}/{max_retries + 1} | "
+				f"status=rate limited (HTTP 429): {error}",
+				flush=True,
+			)
 			if attempt == max_retries:
+				print("Retry limit reached; giving up.", flush=True)
 				raise
-			time.sleep(2**attempt)
+			delay = 2**attempt
+			print(f"Waiting {delay}s before retry...", flush=True)
+			time.sleep(delay)
 
 
 def _mock_rate_limit_error(error_type):
@@ -111,28 +135,19 @@ def test_retry_on_rate_limit() -> None:
 
 async def _compare_one_model(client: AsyncOpenAI, prompt: str, model: str) -> dict:
 	started = perf_counter()
-	try:
-		response = await client.chat.completions.create(
-			model=model,
-			max_tokens=1024,
-			messages=[{"role": "user", "content": prompt}],
-		)
-		usage = response.usage
-		return {
-			"model": model,
-			"response_text": response.choices[0].message.content or "",
-			"input_tokens": usage.prompt_tokens if usage else 0,
-			"output_tokens": usage.completion_tokens if usage else 0,
-			"latency_ms": (perf_counter() - started) * 1000,
-		}
-	except Exception as exc:
-		return {
-			"model": model,
-			"response_text": f"Error: {exc}",
-			"input_tokens": 0,
-			"output_tokens": 0,
-			"latency_ms": (perf_counter() - started) * 1000,
-		}
+	response = await client.chat.completions.create(
+		model=model,
+		max_tokens=1024,
+		messages=[{"role": "user", "content": prompt}],
+	)
+	usage = response.usage
+	return {
+		"model": model,
+		"response_text": response.choices[0].message.content or "",
+		"input_tokens": usage.prompt_tokens if usage else 0,
+		"output_tokens": usage.completion_tokens if usage else 0,
+		"latency_ms": (perf_counter() - started) * 1000,
+	}
 
 
 async def compare_models(prompt: str, models: list[str]) -> pd.DataFrame:
@@ -183,7 +198,20 @@ def main() -> None:
 	except BudgetExceeded:
 		print("BudgetExceeded test passed.")
 
+	models = [
+		model.strip()
+		for model in os.environ.get("COMPARE_MODELS", QWEN_MODEL).split(",")
+		if model.strip()
+	]
+	prompt = "Explain retrieval-augmented generation briefly."
+	comparison = asyncio.run(compare_models(prompt, models))
+	print("\nModel comparison results:")
+	print(comparison.to_string(index=False))
+
+	output_path = Path(__file__).with_name("stream_output.txt")
+	stream_to_file(prompt, str(output_path))
+	print(f"\nStreamed response saved to: {output_path}")
+
 
 if __name__ == "__main__":
 	main()
-

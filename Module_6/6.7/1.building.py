@@ -30,17 +30,30 @@ class BaseLLMClient(ABC):
         pass
 
 class AnthropicClient(BaseLLMClient):
-    def __init__(self, model: str = ""):
+    def __init__(self, model: str, base_url: str | None = None):
         import anthropic
+
         self.model = model
-        self._client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", "mock-key"))
+        client_options = {"api_key": os.environ["ANTHROPIC_API_KEY"]}
+        if base_url:
+            client_options["base_url"] = base_url
+        self._client = anthropic.Anthropic(**client_options)
 
     def chat(self, messages: list[ChatMessage], system: str = "", max_tokens: int = 1024, temperature: float = 0.7) -> ChatResponse:
+        system_messages = [m.content for m in messages if m.role == "system"]
+        if not system and system_messages:
+            system = "\n".join(system_messages)
+        api_messages = [
+            {"role": m.role, "content": m.content}
+            for m in messages
+            if m.role != "system"
+        ]
+
         resp = self._client.messages.create(
             model=self.model,
             max_tokens=max_tokens,
             system=system,
-            messages=[{"role": m.role, "content": m.content} for m in messages],
+            messages=api_messages,
         )
         return ChatResponse(
             text=resp.content[0].text,
@@ -52,14 +65,19 @@ class AnthropicClient(BaseLLMClient):
 class OpenAIClient(BaseLLMClient):
     def __init__(self, model: str = "gpt-4o"):
         from openai import OpenAI
+
         self.model = model
-        self._client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY", "mock-key"))
+        self._client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
 
     def chat(self, messages: list[ChatMessage], system: str = "", max_tokens: int = 1024, temperature: float = 0.7) -> ChatResponse:
         api_messages = []
         if system:
             api_messages.append({"role": "system", "content": system})
-        api_messages += [{"role": m.role, "content": m.content} for m in messages]
+        api_messages += [
+            {"role": m.role, "content": m.content}
+            for m in messages
+            if m.role != "system"
+        ]
 
         resp = self._client.chat.completions.create(
             model=self.model,
@@ -76,3 +94,10 @@ class OpenAIClient(BaseLLMClient):
 
 if __name__ == "__main__":
     print("Provider-agnostic BaseLLMClient interface compiled.")
+    MODEL = "qwen/qwen3.8-max:free"
+    client = AnthropicClient(model=MODEL, base_url="https://api.xkiro.com")
+    response = client.chat(
+        messages=[ChatMessage(role="user", content="What is retrieval-augmented generation?")],
+        system="You are a concise technical assistant.",
+    )
+    print(f"Response from {response.model}: {response.text}")

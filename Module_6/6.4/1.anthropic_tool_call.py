@@ -1,4 +1,4 @@
-# 6.4 Tool Calling (Function Calling) with Anthropic
+# 6.4 Memanggil alat (fungsi) dengan Anthropic
 import json
 import os
 
@@ -12,7 +12,7 @@ client = anthropic.Anthropic(
     base_url="https://api.xkiro.com",
 )
 
-# 1. Define the tool schema
+# 1. alat apa yang tersedia dan data yang dibutuhkan
 tools = [
     {
         "name": "get_model_info",
@@ -31,7 +31,7 @@ tools = [
 ]
 
 
-# 2. The actual function the tool will call
+# 2. Fungsi Python yang dijalankan saat alat dipanggil
 def get_model_info(model_name: str) -> dict:
     db = {
         "claude-sonnet-4-5": {"context_k": 200, "cost_input": 3.00, "cost_output": 15.00},
@@ -43,7 +43,7 @@ def get_model_info(model_name: str) -> dict:
 
 user_question = "How large is the context window of claude-sonnet-4-5?"
 
-# 3. First API call - model may return a tool_use block
+# 3. Kirim pertanyaan ke AI; AI mungkin meminta program memakai alat
 response = client.messages.create(
     model="qwen/qwen3.8-max:free",
     max_tokens=1024,
@@ -51,19 +51,19 @@ response = client.messages.create(
     messages=[{"role": "user", "content": user_question}],
 )
 
-# 4. Check if model wants to use a tool
+# 4. Periksa apakah AI meminta program untuk memakai alat
 if response.stop_reason == "tool_use":
     tool_block = next(block for block in response.content if block.type == "tool_use")
     tool_name = tool_block.name
     tool_input = tool_block.input
     tool_use_id = tool_block.id
 
-    # 5. Execute the function
+    # 5. Jalankan fungsi untuk mencari informasi model
     result = get_model_info(**tool_input)
     print(f"Tool called: {tool_name}({tool_input})")
     print(f"Tool result: {result}")
 
-    # 6. Send tool result back to the model
+    # 6. Kirim hasil pencarian kembali ke AI agar AI menyusun jawaban
     final = client.messages.create(
         model="qwen/qwen3.8-max:free",
         max_tokens=1024,

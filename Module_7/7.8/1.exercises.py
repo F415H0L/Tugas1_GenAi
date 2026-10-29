@@ -289,6 +289,7 @@ def verify_cot_ranking(cases: list[RankingCase] = RANKING_CASES) -> list[dict[st
 				"two_sentence_recommendation": two_sentences,
 				"expected_order": expected_order,
 				"actual_order": actual_order,
+				"ranking": ranking,
 				"recommendation": recommendation,
 			}
 		)
@@ -316,6 +317,10 @@ def main() -> None:
 
 	library = build_prompt_library()
 	reviews = evaluate_code_review_prompts(library)
+	template_output_path = Path(__file__).with_name("prompt_templates.json")
+	library.save(template_output_path)
+	print(f"Prompt templates saved as JSON: {template_output_path}")
+
 	comparison = compare_review_quality(reviews)
 	print("\nCode review prompt quality comparison:")
 	print(json.dumps(comparison, indent=2))
@@ -328,6 +333,13 @@ def main() -> None:
 			f"{report['case']}: {'PASS' if report['passed'] else 'FAIL'} "
 			f"(rank={report['correct_order']}, two sentences={report['two_sentence_recommendation']})"
 		)
+		print("  Ranking:")
+		for position, item in enumerate(report["ranking"], start=1):
+			print(
+				f"    {position}. {item['model']} "
+				f"(average score: {item['average_score']})"
+			)
+		print(f"  Recommendation: {report['recommendation']}")
 
 
 if __name__ == "__main__":

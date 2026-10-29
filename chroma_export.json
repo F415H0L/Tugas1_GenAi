@@ -1,0 +1,28 @@
+[
+  {
+    "id": "doc_1",
+    "text": "RAG retrieves external knowledge for language models.",
+    "embedding": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "metadata": {
+      "topic": "rag",
+      "source": "guide"
+    }
+  },
+  {
+    "id": "doc_2",
+    "text": "Vector databases store embeddings for similarity search.",
+    "embedding": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "metadata": {
+      "topic": "vectors",
+      "source": "guide"
+    }
+  }
+]

@@ -21,7 +21,7 @@ def describe_image_url(url: str) -> str:
             "role": "user",
             "content": [
                 {"type": "image", "source": {"type": "url", "url": url}},
-                {"type": "text", "text": "Describe what you see in this image."}
+                {"type": "text", "text": "Describe what you see in this image.tolong jawab pakai bahasa indonesia"}
             ]
         }]
     )

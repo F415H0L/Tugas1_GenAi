@@ -273,12 +273,19 @@ def main() -> None:
 		print(f"  {score:.4f} | {document.id}: {document.text}")
 
 	semantic_module = load_vector_store_module()
-	store = semantic_module.VectorStore()
-	store.add_documents(semantic_module.CORPUS[:3])
+	vector_store_path = Path(__file__).with_name("vector_store.sqlite3")
+	store = semantic_module.VectorStore(db_path=vector_store_path)
+	if not store._documents:
+		store.add_documents(semantic_module.CORPUS[:3])
 	store.update("d01", "Updated RAG document about retrieving external knowledge.")
-	store.delete("d02")
-	assert store._matrix is not None and store._matrix.shape[0] == len(store._documents) == 2
-	print("\nVectorStore update/delete matrix check passed.")
+	if any(document.id == "d02" for document in store._documents):
+		store.delete("d02")
+	assert store._matrix is not None and store._matrix.shape[0] == len(store._documents)
+	print(f"\nVectorStore SQLite database: {vector_store_path}")
+	print(
+		"VectorStore update/delete matrix check passed "
+		f"({len(store._documents)} documents persisted)."
+	)
 
 	test_embedding_cache()
 	print("SQLite OpenAI embedding cache test passed (one API call for repeated texts).")
