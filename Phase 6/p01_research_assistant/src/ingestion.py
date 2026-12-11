@@ -1,0 +1,123 @@
+"""Document ingestion pipeline for PDF, TXT, and Markdown files."""
+
+import hashlib
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Optional
+
+import pdfplumber
+
+
+@dataclass
+class DocumentChunk:
+    """Single overlapping chunk extracted from a document."""
+
+    text: str
+    source: str
+    page: Optional[int]
+    chunk_index: int
+    char_start: int
+    char_end: int
+    doc_id: str = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.doc_id = hashlib.md5(
+            f"{self.source}_{self.chunk_index}".encode("utf-8")
+        ).hexdigest()[:12]
+
+
+def load_pdf(path: str | Path) -> list[tuple[str, int]]:
+    """Extract (text, page_number) tuples from a PDF."""
+    pages: list[tuple[str, int]] = []
+    with pdfplumber.open(str(path)) as pdf:
+        for i, page in enumerate(pdf.pages, start=1):
+            text = (page.extract_text() or "").strip()
+            if text:
+                pages.append((text, i))
+    return pages
+
+
+def load_text(path: str | Path) -> list[tuple[str, int]]:
+    """Load a plain-text or markdown file as a single page."""
+    text = Path(path).read_text(encoding="utf-8", errors="ignore").strip()
+    return [(text, 1)] if text else []
+
+
+def chunk_page(
+    text: str,
+    source: str,
+    page: int,
+    start_index: int = 0,
+    chunk_size: int = 800,
+    overlap: int = 100,
+) -> list[DocumentChunk]:
+    """Split a page's text into overlapping chunks preferring paragraph boundaries."""
+    chunks: list[DocumentChunk] = []
+    idx = start_index
+    paragraphs = [p.strip() for p in re.split(r"\n{2,}", text) if p.strip()]
+    current = ""
+    current_start = 0
+
+    for para in paragraphs:
+        candidate = (current + "\n\n" + para).strip() if current else para
+        if len(candidate) > chunk_size and current:
+            chunks.append(
+                DocumentChunk(
+                    text=current.strip(),
+                    source=source,
+                    page=page,
+                    chunk_index=idx,
+                    char_start=current_start,
+                    char_end=current_start + len(current),
+                )
+            )
+            idx += 1
+            overlap_text = current[-overlap:] if len(current) > overlap else current
+            current = (overlap_text + "\n\n" + para).strip()
+            current_start += len(current) - len(overlap_text)
+        else:
+            current = candidate
+
+    if current.strip():
+        chunks.append(
+            DocumentChunk(
+                text=current.strip(),
+                source=source,
+                page=page,
+                chunk_index=idx,
+                char_start=current_start,
+                char_end=current_start + len(current),
+            )
+        )
+    return chunks
+
+
+def ingest_file(
+    path: str | Path,
+    chunk_size: int = 800,
+    overlap: int = 100,
+) -> list[DocumentChunk]:
+    """Load and chunk any supported file type (.pdf, .txt, .md)."""
+    file_path = Path(path)
+    suffix = file_path.suffix.lower()
+
+    if suffix == ".pdf":
+        pages = load_pdf(file_path)
+    elif suffix in (".txt", ".md"):
+        pages = load_text(file_path)
+    else:
+        raise ValueError(f"Unsupported file type: {suffix}. Use .pdf, .txt, or .md")
+
+    all_chunks: list[DocumentChunk] = []
+    for text, page_num in pages:
+        new_chunks = chunk_page(
+            text=text,
+            source=file_path.name,
+            page=page_num,
+            start_index=len(all_chunks),
+            chunk_size=chunk_size,
+            overlap=overlap,
+        )
+        all_chunks.extend(new_chunks)
+    return all_chunks
