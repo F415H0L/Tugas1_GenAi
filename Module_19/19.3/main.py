@@ -20,8 +20,13 @@ load_dotenv()
 log = logging.getLogger("ai_backend")
 
 MODULE_ROOT = Path(__file__).resolve().parents[1]
-for section in ("19.4", "19.5", "19.6", "19.7", "19.8"):
-    section_path = str(MODULE_ROOT / section)
+MODULE_20_ROOT = MODULE_ROOT.parent / "Module_20"
+for section_path in (
+    *(MODULE_ROOT / section for section in ("19.4", "19.5", "19.6", "19.7", "19.8")),
+    MODULE_20_ROOT,
+    MODULE_20_ROOT / "20.2",
+):
+    section_path = str(section_path)
     if section_path not in sys.path:
         sys.path.insert(0, section_path)
 if str(MODULE_ROOT) not in sys.path:
@@ -33,7 +38,9 @@ from rag import router as rag_router  # noqa: E402
 from api_common import DocumentIndex, create_ai_client  # noqa: E402
 from background_tasks import RateLimiter  # noqa: E402
 from conversation_store import ConversationStore  # noqa: E402
+from structured_logging import configure_logging, log_requests  # noqa: E402
 
+configure_logging()
 
 def create_app(client_factory: Callable[[], Any | None] = create_ai_client) -> FastAPI:
     @asynccontextmanager
@@ -147,6 +154,8 @@ def create_app(client_factory: Callable[[], Any | None] = create_ai_client) -> F
         response.headers["X-Process-Time"] = f"{elapsed_ms / 1000:.6f}"
         response.headers["X-Process-Time-Ms"] = str(round(elapsed_ms, 2))
         return response
+
+    app.middleware("http")(log_requests)
 
     @app.exception_handler(Exception)
     async def global_exception_handler(

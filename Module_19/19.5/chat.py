@@ -215,6 +215,13 @@ def _stream_response(
                     "".join(generated_text),
                     int(final.usage.input_tokens) + int(final.usage.output_tokens),
                 )
+                if body.session_id:
+                    background_tasks.add_task(
+                        request.app.state.conversations.append_turn,
+                        body.session_id,
+                        body.messages[-1].content,
+                        "".join(generated_text),
+                    )
                 done_event = json.dumps(
                     {
                         "type": "done",
@@ -275,6 +282,13 @@ def _stream_response(
             "".join(generated_text),
             provider_prompt_tokens + token_count,
         )
+        if body.session_id:
+            background_tasks.add_task(
+                request.app.state.conversations.append_turn,
+                body.session_id,
+                body.messages[-1].content,
+                "".join(generated_text),
+            )
         done_event = json.dumps(
             {
                 "token_count": token_count,

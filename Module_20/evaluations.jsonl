@@ -1,0 +1,3 @@
+{"id": "rag-001", "question": "Apa fungsi retrieval pada RAG?", "faithfulness": 1.0, "answer_relevance": 1.0, "hallucination": 1.0}
+{"id": "rag-002", "question": "Apa yang dilakukan generator?", "faithfulness": 1.0, "answer_relevance": 1.0, "hallucination": 1.0}
+{"summary": {"faithfulness": 1.0, "answer_relevance": 1.0, "hallucination": 1.0, "n": 2}}

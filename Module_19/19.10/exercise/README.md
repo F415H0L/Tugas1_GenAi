@@ -2,7 +2,9 @@
 
 Contoh source code latihan 1 tersedia pada `1.py`; endpoint yang aktif pada
 aplikasi utama berada di `19.5/chat.py`. Keduanya menerima 1-100 teks dan
-mengembalikan array embedding sebagai float. Tesnya ada di `Module_19/tests`:
+mengembalikan array embedding sebagai float. Contoh penggunaan latihan 2 ada
+di `2.py`; implementasi penyimpanan SQLite yang dipakai aplikasi ada di
+`Module_19/conversation_store.py`. Tesnya ada di `Module_19/tests`:
 
 1. `POST /v1/embed` menerima 1-100 teks dan mengembalikan embedding.
 2. Chat dan RAG menyimpan pasangan pesan ketika `session_id` dikirim.

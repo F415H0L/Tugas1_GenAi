@@ -22,6 +22,7 @@ sys.path.insert(0, str(MODULE_ROOT / "19.1"))
 from api_common import DocumentIndex, SlidingWindowRateLimiter, split_text
 from app import create_app
 from background_tasks import RateLimiter, save_usage
+from conversation_store import ConversationStore
 
 
 class ApiTests(unittest.TestCase):
@@ -54,11 +55,24 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(indexed.json()["chunks_indexed"], 1)
 
             found = client.post(
-                "/v1/rag/query", json={"query": "asynchronous endpoints"}
+                "/v1/rag/query",
+                json={
+                    "query": "asynchronous endpoints",
+                    "session_id": "search-session",
+                },
             )
             self.assertEqual(found.status_code, 200)
             self.assertEqual(found.json()["results"][0]["doc_id"], "guide")
             self.assertGreater(found.json()["results"][0]["score"], 0)
+            session = client.get("/v1/sessions/search-session")
+            self.assertEqual(
+                session.json()["messages"][0]["content"],
+                "asynchronous endpoints",
+            )
+            self.assertIn(
+                '"doc_id": "guide"',
+                session.json()["messages"][1]["content"],
+            )
 
             metrics = client.get("/metrics")
             self.assertEqual(metrics.status_code, 200)
@@ -217,7 +231,12 @@ class ApiTests(unittest.TestCase):
         )
         with tempfile.TemporaryDirectory() as temp_dir, patch.dict(
             "os.environ",
-            {"MODULE19_USAGE_DB": str(Path(temp_dir) / "usage.sqlite3")},
+            {
+                "MODULE19_USAGE_DB": str(Path(temp_dir) / "usage.sqlite3"),
+                "MODULE19_CONVERSATION_DB": str(
+                    Path(temp_dir) / "conversations.sqlite3"
+                ),
+            },
         ), patch.dict("sys.modules", {"chromadb": chromadb_module}):
             with TestClient(create_app(lambda: fake_provider)) as client:
                 indexed = client.post(
@@ -237,7 +256,11 @@ class ApiTests(unittest.TestCase):
 
                 answer = client.post(
                     "/v1/rag/query",
-                    json={"query": "async requests", "collection_name": "guide"},
+                    json={
+                        "query": "async requests",
+                        "collection_name": "guide",
+                        "session_id": "chroma-session",
+                    },
                 )
                 self.assertEqual(answer.status_code, 200)
                 self.assertEqual(answer.json()["answer"], "Jawaban dari konteks")
@@ -245,6 +268,14 @@ class ApiTests(unittest.TestCase):
                 self.assertEqual(
                     answer.json()["sources"][0]["source"],
                     "guide.pdf",
+                )
+                session = client.get("/v1/sessions/chroma-session")
+                self.assertEqual(
+                    session.json()["messages"],
+                    [
+                        {"role": "user", "content": "async requests"},
+                        {"role": "assistant", "content": "Jawaban dari konteks"},
+                    ],
                 )
 
     def test_chat_reports_missing_provider_configuration(self):
@@ -383,6 +414,10 @@ class ApiTests(unittest.TestCase):
                     [
                         {"role": "user", "content": "Halo"},
                         {"role": "assistant", "content": "Jawaban mock"},
+                        {"role": "user", "content": "Halo"},
+                        {"role": "assistant", "content": "Halo!"},
+                        {"role": "user", "content": "Halo"},
+                        {"role": "assistant", "content": "Halo!"},
                     ],
                 )
 
@@ -393,16 +428,43 @@ class ApiTests(unittest.TestCase):
                 self.assertEqual(indexed.status_code, 200)
                 rag_answer = client.post(
                     "/v1/rag/answer",
-                    json={"query": "async APIs"},
+                    json={"query": "async APIs", "session_id": "rag-session"},
                 )
                 self.assertEqual(rag_answer.status_code, 200)
                 self.assertEqual(rag_answer.json()["answer"], "Jawaban mock")
                 self.assertEqual(rag_answer.json()["sources"][0]["doc_id"], "guide")
+                rag_session = client.get("/v1/sessions/rag-session")
+                self.assertEqual(
+                    rag_session.json()["messages"],
+                    [
+                        {"role": "user", "content": "async APIs"},
+                        {"role": "assistant", "content": "Jawaban mock"},
+                    ],
+                )
 
             self.assertTrue((Path(temp_dir) / "usage.sqlite3").is_file())
 
 
 class HelperTests(unittest.TestCase):
+    def test_conversation_store_persists_full_history_across_instances(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            database = Path(temp_dir) / "conversations.sqlite3"
+            first_store = ConversationStore(database)
+            first_store.append_turn("session-1", "question 1", "answer 1")
+            first_store.append_turn("session-1", "question 2", "answer 2")
+
+            reopened_store = ConversationStore(database)
+            self.assertEqual(
+                reopened_store.get_messages("session-1"),
+                [
+                    {"role": "user", "content": "question 1"},
+                    {"role": "assistant", "content": "answer 1"},
+                    {"role": "user", "content": "question 2"},
+                    {"role": "assistant", "content": "answer 2"},
+                ],
+            )
+            self.assertEqual(reopened_store.get_messages("unknown"), [])
+
     def test_split_text_and_invalid_overlap(self):
         self.assertEqual(split_text("abcdefghij", 6, 2), ["abcdef", "efghij"])
         with self.assertRaises(ValueError):

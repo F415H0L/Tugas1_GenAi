@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import time
 import uuid
@@ -23,6 +24,22 @@ from background_tasks import (
 )
 
 router = APIRouter()
+
+
+def _persist_session_turn(
+    request: Request,
+    background_tasks: BackgroundTasks,
+    session_id: str | None,
+    user_message: str,
+    assistant_message: str,
+) -> None:
+    if session_id:
+        background_tasks.add_task(
+            request.app.state.conversations.append_turn,
+            session_id,
+            user_message,
+            assistant_message,
+        )
 
 
 @router.post(
@@ -130,9 +147,17 @@ async def query_documents(
         return await query_collection(body, request, background_tasks)
 
     chunks = request.app.state.documents.search(body.query, body.limit or body.k)
+    results = [chunk.model_dump() for chunk in chunks]
+    _persist_session_turn(
+        request,
+        background_tasks,
+        body.session_id,
+        body.query,
+        json.dumps(results, ensure_ascii=False),
+    )
     return {
         "query": body.query,
-        "results": [chunk.model_dump() for chunk in chunks],
+        "results": results,
     }
 
 
@@ -156,6 +181,13 @@ async def query_collection(
 
     count = collection.count()
     if count == 0:
+        _persist_session_turn(
+            request,
+            background_tasks,
+            body.session_id,
+            body.query,
+            "No relevant documents found.",
+        )
         return RAGResponse(
             answer="No relevant documents found.",
             sources=[],
@@ -185,6 +217,13 @@ async def query_collection(
     metadatas = results["metadatas"][0]
     distances = results["distances"][0]
     if not documents:
+        _persist_session_turn(
+            request,
+            background_tasks,
+            body.session_id,
+            body.query,
+            "No relevant documents found.",
+        )
         return RAGResponse(
             answer="No relevant documents found.",
             sources=[],
@@ -263,6 +302,13 @@ async def query_collection(
         answer,
         input_tokens + output_tokens,
     )
+    _persist_session_turn(
+        request,
+        background_tasks,
+        body.session_id,
+        body.query,
+        answer,
+    )
     return RAGResponse(
         answer=answer,
         sources=sources,
@@ -331,13 +377,13 @@ async def answer_from_documents(
         answer,
         sum(token_counts(response)),
     )
-    if body.session_id:
-        background_tasks.add_task(
-            request.app.state.conversations.append_turn,
-            body.session_id,
-            body.query,
-            answer,
-        )
+    _persist_session_turn(
+        request,
+        background_tasks,
+        body.session_id,
+        body.query,
+        answer,
+    )
     return RAGResponse(
         answer=answer,
         sources=[
