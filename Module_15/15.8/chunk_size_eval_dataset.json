@@ -1,0 +1,61 @@
+{
+  "documents": {
+    "chunking": "Chunking membagi dokumen panjang menjadi bagian-bagian kecil yang disebut chunk. Fixed-size chunking memotong teks berdasarkan jumlah karakter yang ditentukan. Recursive chunking mencoba memakai batas alami seperti paragraf, kalimat, lalu kata. Sentence chunking mengelompokkan sejumlah kalimat. Overlap mengulang sebagian teks dari chunk sebelumnya agar konteks penting tidak hilang ketika batas potongan jatuh di tengah pembahasan. Ukuran chunk yang lebih kecil memberi hasil pencarian yang lebih spesifik, sedangkan ukuran yang lebih besar mempertahankan lebih banyak konteks.",
+    "embeddings": "Embedding adalah representasi numerik dari teks dalam bentuk vektor. Teks dengan makna serupa diharapkan memiliki vektor yang berdekatan meskipun kata-katanya berbeda. Sistem membuat embedding untuk setiap chunk dokumen dan juga untuk pertanyaan pengguna. Kedua jenis embedding harus memakai model yang kompatibel agar dimensinya cocok. Cosine similarity dapat membandingkan arah vektor untuk memperkirakan kemiripan semantik. Embedding bukan jawaban, melainkan representasi yang membantu pencarian berdasarkan makna.",
+    "vector_store": "Vector database menyimpan embedding bersama dokumen dan metadata. ChromaDB dapat menyimpan collection secara persisten pada direktori lokal sehingga data tetap ada setelah program berhenti. Setiap record memiliki ID, teks, vektor, dan metadata seperti doc_id, nomor chunk, kategori, atau source_path. Metadata filter membatasi pencarian ke record yang memenuhi kondisi tertentu, misalnya hanya dokumen dengan kategori tutorial. Collection juga menentukan jarak yang digunakan untuk membandingkan vektor, contohnya cosine distance.",
+    "retrieval": "Retrieval mengubah pertanyaan menjadi embedding lalu mencari vektor dokumen yang paling dekat. Sistem mengambil top-k hasil dengan skor tertinggi dan dapat menerapkan metadata filter sebelum hasil diberikan ke tahap berikutnya. Precision@k mengukur proporsi hasil teratas yang relevan: jumlah hasil relevan pada posisi k teratas dibagi k. Sebagai contoh, jika dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3. Retrieval yang baik menempatkan sumber yang benar pada peringkat tinggi, bukan sekadar mengembalikan banyak dokumen.",
+    "generation": "Pada tahap generation, model bahasa menerima pertanyaan bersama konteks hasil retrieval. Prompt sebaiknya meminta model menjawab berdasarkan konteks saja, menyatakan jika informasi tidak cukup, dan tidak mengarang fakta. Label sumber dapat disertakan pada setiap chunk agar jawaban bisa mengutip dokumen asal. Reranking dapat menyusun ulang kandidat berdasarkan relevansinya terhadap pertanyaan sebelum konteks dikirim ke model. Kualitas jawaban bergantung pada mutu sumber yang ditemukan dan kejelasan instruksi prompt."
+  },
+  "queries": [
+    {
+      "query": "Apa yang dilakukan recursive chunking saat membagi teks?",
+      "answer": "Recursive chunking mencoba memotong teks pada batas alami seperti paragraf, kalimat, lalu kata.",
+      "relevant_doc_ids": ["chunking"]
+    },
+    {
+      "query": "Mengapa chunk diberi overlap?",
+      "answer": "Overlap mengulang sebagian teks sebelumnya agar konteks penting tidak hilang di batas chunk.",
+      "relevant_doc_ids": ["chunking"]
+    },
+    {
+      "query": "Apa itu embedding dalam pencarian semantik?",
+      "answer": "Embedding adalah representasi numerik teks dalam bentuk vektor yang membantu pencarian berdasarkan makna.",
+      "relevant_doc_ids": ["embeddings"]
+    },
+    {
+      "query": "Bagaimana sistem memperkirakan kemiripan antara dua vektor teks?",
+      "answer": "Cosine similarity membandingkan arah vektor untuk memperkirakan kemiripan semantik.",
+      "relevant_doc_ids": ["embeddings", "vector_store"]
+    },
+    {
+      "query": "Apa yang disimpan ChromaDB di dalam collection?",
+      "answer": "Collection menyimpan ID, teks, vektor, dan metadata untuk setiap record.",
+      "relevant_doc_ids": ["vector_store"]
+    },
+    {
+      "query": "Bagaimana metadata filter membatasi pencarian?",
+      "answer": "Metadata filter hanya menyertakan record yang memenuhi kondisi metadata tertentu.",
+      "relevant_doc_ids": ["vector_store", "retrieval"]
+    },
+    {
+      "query": "Bagaimana cara menghitung Precision@3?",
+      "answer": "Precision@3 adalah jumlah hasil relevan pada tiga posisi teratas dibagi tiga.",
+      "relevant_doc_ids": ["retrieval"]
+    },
+    {
+      "query": "Apa tujuan mengambil top-k dokumen saat retrieval?",
+      "answer": "Top-k memilih sejumlah hasil dengan skor tertinggi untuk diberikan ke tahap berikutnya.",
+      "relevant_doc_ids": ["retrieval", "embeddings"]
+    },
+    {
+      "query": "Apa yang harus dilakukan model jika konteks RAG tidak cukup?",
+      "answer": "Model harus menyatakan bahwa informasi tidak cukup dan tidak mengarang fakta.",
+      "relevant_doc_ids": ["generation"]
+    },
+    {
+      "query": "Mengapa chunk perlu memiliki label sumber pada prompt?",
+      "answer": "Label sumber membantu model mengutip dokumen asal informasi pada jawabannya.",
+      "relevant_doc_ids": ["generation", "vector_store"]
+    }
+  ]
+}

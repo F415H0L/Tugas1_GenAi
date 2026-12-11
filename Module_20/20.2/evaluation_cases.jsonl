@@ -1,0 +1,2 @@
+{"id":"rag-001","question":"Apa fungsi retrieval pada RAG?","context":"Retrieval mencari dokumen relevan dari knowledge base untuk memberi konteks kepada generator.","answer":"Retrieval mencari dokumen relevan dari knowledge base sebagai konteks generator."}
+{"id":"rag-002","question":"Apa yang dilakukan generator?","context":"Generator menggunakan dokumen hasil retrieval untuk menyusun jawaban yang berlandaskan sumber.","answer":"Generator memakai dokumen hasil retrieval untuk menghasilkan jawaban berbasis sumber."}

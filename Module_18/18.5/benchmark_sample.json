@@ -1,0 +1,12 @@
+[
+  {
+    "question": "Apa itu RAG?",
+    "retrieval_score": 0.91,
+    "answer_relevance": 0.88
+  },
+  {
+    "question": "Untuk apa chunking digunakan?",
+    "retrieval_score": 0.84,
+    "answer_relevance": 0.92
+  }
+]

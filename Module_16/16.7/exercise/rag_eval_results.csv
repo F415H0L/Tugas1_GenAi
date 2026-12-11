@@ -1,0 +1,241 @@
+﻿question,answer,context,ground_truth,faithfulness,answer_relevance,context_recall
+Apa yang dilakukan recursive chunking saat membagi teks?,"Recursive chunking membagi teks dengan mencoba memakai batas alami seperti paragraf, kalimat, lalu kata.","[Source1:chunking, chunk0]
+Chunking membagi dokumen panjang menjadi bagian-bagian kecil yang disebut chunk. Fixed-size chunking memotong teks berdasarkan jumlah karakter yang ditentukan. Recursive chunking mencoba memakai batas alami seperti paragraf, kalimat, lalu kata. Sentence chunking mengelompokkan sejumlah kalimat. Overlap mengulang sebagian teks dari chunk sebelumnya agar konteks penting tidak hilang ketika batas potongan jatuh di tengah pembahasan
+
+---
+
+[Source2:chunking, chunk1]
+ng tidak hilang ketika batas potongan jatuh di tengah pembahasanUkuran chunk yang lebih kecil memberi hasil pencarian yang lebih spesifik, sedangkan ukuran yang lebih besar mempertahankan lebih banyak konteks.
+
+---
+
+[Source3:embeddings, chunk0]
+Embedding adalah representasi numerik dari teks dalam bentuk vektor. Teks dengan makna serupa diharapkan memiliki vektor yang berdekatan meskipun kata-katanya berbeda. Sistem membuat embedding untuk setiap chunk dokumen dan juga untuk pertanyaan pengguna. Kedua jenis embedding harus memakai model yang kompatibel agar dimensinya cocok. Cosine similarity dapat membandingkan arah vektor untuk memperkirakan kemiripan semantik","Recursive chunking mencoba memakai batas alami seperti paragraf, kalimat, lalu kata.",1.0,1.0,1.0
+Mengapa chunk menggunakan overlap?,Chunk menggunakan overlap untuk mengulang sebagian teks dari chunk sebelumnya agar konteks penting tidak hilang ketika batas potongan jatuh di tengah pembahasan.,"[Source1:chunking, chunk0]
+Chunking membagi dokumen panjang menjadi bagian-bagian kecil yang disebut chunk. Fixed-size chunking memotong teks berdasarkan jumlah karakter yang ditentukan. Recursive chunking mencoba memakai batas alami seperti paragraf, kalimat, lalu kata. Sentence chunking mengelompokkan sejumlah kalimat. Overlap mengulang sebagian teks dari chunk sebelumnya agar konteks penting tidak hilang ketika batas potongan jatuh di tengah pembahasan
+
+---
+
+[Source2:chunking, chunk1]
+ng tidak hilang ketika batas potongan jatuh di tengah pembahasanUkuran chunk yang lebih kecil memberi hasil pencarian yang lebih spesifik, sedangkan ukuran yang lebih besar mempertahankan lebih banyak konteks.
+
+---
+
+[Source3:embeddings, chunk0]
+Embedding adalah representasi numerik dari teks dalam bentuk vektor. Teks dengan makna serupa diharapkan memiliki vektor yang berdekatan meskipun kata-katanya berbeda. Sistem membuat embedding untuk setiap chunk dokumen dan juga untuk pertanyaan pengguna. Kedua jenis embedding harus memakai model yang kompatibel agar dimensinya cocok. Cosine similarity dapat membandingkan arah vektor untuk memperkirakan kemiripan semantik",Overlap mengulang sebagian teks sebelumnya agar konteks penting tidak hilang di batas chunk.,1.0,1.0,1.0
+Bagaimana fixed-size chunking membagi dokumen?,Fixed-size chunking membagi dokumen dengan memotong teks berdasarkan jumlah karakter yang ditentukan.,"[Source1:chunking, chunk0]
+Chunking membagi dokumen panjang menjadi bagian-bagian kecil yang disebut chunk. Fixed-size chunking memotong teks berdasarkan jumlah karakter yang ditentukan. Recursive chunking mencoba memakai batas alami seperti paragraf, kalimat, lalu kata. Sentence chunking mengelompokkan sejumlah kalimat. Overlap mengulang sebagian teks dari chunk sebelumnya agar konteks penting tidak hilang ketika batas potongan jatuh di tengah pembahasan
+
+---
+
+[Source2:chunking, chunk1]
+ng tidak hilang ketika batas potongan jatuh di tengah pembahasanUkuran chunk yang lebih kecil memberi hasil pencarian yang lebih spesifik, sedangkan ukuran yang lebih besar mempertahankan lebih banyak konteks.
+
+---
+
+[Source3:embeddings, chunk0]
+Embedding adalah representasi numerik dari teks dalam bentuk vektor. Teks dengan makna serupa diharapkan memiliki vektor yang berdekatan meskipun kata-katanya berbeda. Sistem membuat embedding untuk setiap chunk dokumen dan juga untuk pertanyaan pengguna. Kedua jenis embedding harus memakai model yang kompatibel agar dimensinya cocok. Cosine similarity dapat membandingkan arah vektor untuk memperkirakan kemiripan semantik",Fixed-size chunking memotong teks berdasarkan jumlah karakter yang ditentukan.,1.0,0.9,1.0
+Apa trade-off antara chunk kecil dan chunk besar?,"Trade-off-nya: chunk yang lebih kecil memberi hasil pencarian yang lebih spesifik, sedangkan chunk yang lebih besar mempertahankan lebih banyak konteks.","[Source1:chunking, chunk1]
+ng tidak hilang ketika batas potongan jatuh di tengah pembahasanUkuran chunk yang lebih kecil memberi hasil pencarian yang lebih spesifik, sedangkan ukuran yang lebih besar mempertahankan lebih banyak konteks.
+
+---
+
+[Source2:chunking, chunk0]
+Chunking membagi dokumen panjang menjadi bagian-bagian kecil yang disebut chunk. Fixed-size chunking memotong teks berdasarkan jumlah karakter yang ditentukan. Recursive chunking mencoba memakai batas alami seperti paragraf, kalimat, lalu kata. Sentence chunking mengelompokkan sejumlah kalimat. Overlap mengulang sebagian teks dari chunk sebelumnya agar konteks penting tidak hilang ketika batas potongan jatuh di tengah pembahasan
+
+---
+
+[Source3:embeddings, chunk0]
+Embedding adalah representasi numerik dari teks dalam bentuk vektor. Teks dengan makna serupa diharapkan memiliki vektor yang berdekatan meskipun kata-katanya berbeda. Sistem membuat embedding untuk setiap chunk dokumen dan juga untuk pertanyaan pengguna. Kedua jenis embedding harus memakai model yang kompatibel agar dimensinya cocok. Cosine similarity dapat membandingkan arah vektor untuk memperkirakan kemiripan semantik","Chunk kecil memberi hasil pencarian yang lebih spesifik, sedangkan chunk besar mempertahankan lebih banyak konteks.",1.0,0.95,1.0
+Apa itu embedding dalam pencarian semantik?,"Embedding adalah representasi numerik dari teks dalam bentuk vektor. Teks dengan makna serupa diharapkan memiliki vektor yang berdekatan meskipun kata-katanya berbeda. Dalam pencarian semantik, sistem membuat embedding untuk setiap chunk dokumen dan untuk pertanyaan pengguna, lalu memakai model yang kompatibel agar dimensinya cocok. Kemiripan semantik dapat diperkirakan dengan cosine similarity, yang membandingkan arah vektor. Embedding bukan jawaban, melainkan representasi yang membantu pencarian berdasarkan makna.","[Source1:embeddings, chunk0]
+Embedding adalah representasi numerik dari teks dalam bentuk vektor. Teks dengan makna serupa diharapkan memiliki vektor yang berdekatan meskipun kata-katanya berbeda. Sistem membuat embedding untuk setiap chunk dokumen dan juga untuk pertanyaan pengguna. Kedua jenis embedding harus memakai model yang kompatibel agar dimensinya cocok. Cosine similarity dapat membandingkan arah vektor untuk memperkirakan kemiripan semantik
+
+---
+
+[Source2:embeddings, chunk1]
+membandingkan arah vektor untuk memperkirakan kemiripan semantikEmbedding bukan jawaban, melainkan representasi yang membantu pencarian berdasarkan makna.
+
+---
+
+[Source3:retrieval, chunk0]
+Retrieval mengubah pertanyaan menjadi embedding lalu mencari vektor dokumen yang paling dekat. Sistem mengambil top-k hasil dengan skor tertinggi dan dapat menerapkan metadata filter sebelum hasil diberikan ke tahap berikutnya. Precision@k mengukur proporsi hasil teratas yang relevan: jumlah hasil relevan pada posisi k teratas dibagi k. Sebagai contoh, jika dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3",Embedding adalah representasi numerik teks dalam bentuk vektor yang membantu pencarian berdasarkan makna.,1.0,1.0,1.0
+Bagaimana hubungan embedding teks yang maknanya mirip?,Teks dengan makna serupa diharapkan memiliki vektor yang berdekatan meskipun kata-katanya berbeda.,"[Source1:embeddings, chunk0]
+Embedding adalah representasi numerik dari teks dalam bentuk vektor. Teks dengan makna serupa diharapkan memiliki vektor yang berdekatan meskipun kata-katanya berbeda. Sistem membuat embedding untuk setiap chunk dokumen dan juga untuk pertanyaan pengguna. Kedua jenis embedding harus memakai model yang kompatibel agar dimensinya cocok. Cosine similarity dapat membandingkan arah vektor untuk memperkirakan kemiripan semantik
+
+---
+
+[Source2:embeddings, chunk1]
+membandingkan arah vektor untuk memperkirakan kemiripan semantikEmbedding bukan jawaban, melainkan representasi yang membantu pencarian berdasarkan makna.
+
+---
+
+[Source3:retrieval, chunk0]
+Retrieval mengubah pertanyaan menjadi embedding lalu mencari vektor dokumen yang paling dekat. Sistem mengambil top-k hasil dengan skor tertinggi dan dapat menerapkan metadata filter sebelum hasil diberikan ke tahap berikutnya. Precision@k mengukur proporsi hasil teratas yang relevan: jumlah hasil relevan pada posisi k teratas dibagi k. Sebagai contoh, jika dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3",Teks dengan makna serupa diharapkan memiliki vektor yang berdekatan meskipun kata-katanya berbeda.,1.0,1.0,1.0
+Mengapa embedding query dan dokumen harus memakai model kompatibel?,"Embedding query dan dokumen harus memakai model yang kompatibel agar **dimensi vektornya cocok**. Hal ini penting karena sistem membuat embedding untuk setiap chunk dokumen dan juga untuk pertanyaan pengguna, lalu membandingkannya—misalnya dengan cosine similarity—untuk memperkirakan kemiripan semantik.","[Source1:embeddings, chunk0]
+Embedding adalah representasi numerik dari teks dalam bentuk vektor. Teks dengan makna serupa diharapkan memiliki vektor yang berdekatan meskipun kata-katanya berbeda. Sistem membuat embedding untuk setiap chunk dokumen dan juga untuk pertanyaan pengguna. Kedua jenis embedding harus memakai model yang kompatibel agar dimensinya cocok. Cosine similarity dapat membandingkan arah vektor untuk memperkirakan kemiripan semantik
+
+---
+
+[Source2:embeddings, chunk1]
+membandingkan arah vektor untuk memperkirakan kemiripan semantikEmbedding bukan jawaban, melainkan representasi yang membantu pencarian berdasarkan makna.
+
+---
+
+[Source3:vector_store, chunk0]
+Vector database menyimpan embedding bersama dokumen dan metadata. ChromaDB dapat menyimpan collection secara persisten pada direktori lokal sehingga data tetap ada setelah program berhenti. Setiap record memiliki ID, teks, vektor, dan metadata seperti doc_id, nomor chunk, kategori, atau source_path. Metadata filter membatasi pencarian ke record yang memenuhi kondisi tertentu, misalnya hanya dokumen dengan kategori tutorial",Keduanya harus memakai model kompatibel agar dimensinya cocok dan vektornya dapat dibandingkan.,1.0,0.6,1.0
+Apa yang dibandingkan cosine similarity?,Cosine similarity membandingkan **arah vektor** untuk memperkirakan **kemiripan semantik**.,"[Source1:vector_store, chunk1]
+ondisi tertentu, misalnya hanya dokumen dengan kategori tutorialCollection juga menentukan jarak yang digunakan untuk membandingkan vektor, contohnya cosine distance.
+
+---
+
+[Source2:embeddings, chunk0]
+Embedding adalah representasi numerik dari teks dalam bentuk vektor. Teks dengan makna serupa diharapkan memiliki vektor yang berdekatan meskipun kata-katanya berbeda. Sistem membuat embedding untuk setiap chunk dokumen dan juga untuk pertanyaan pengguna. Kedua jenis embedding harus memakai model yang kompatibel agar dimensinya cocok. Cosine similarity dapat membandingkan arah vektor untuk memperkirakan kemiripan semantik
+
+---
+
+[Source3:embeddings, chunk1]
+membandingkan arah vektor untuk memperkirakan kemiripan semantikEmbedding bukan jawaban, melainkan representasi yang membantu pencarian berdasarkan makna.",Cosine similarity membandingkan arah vektor untuk memperkirakan kemiripan semantik.,1.0,0.95,1.0
+Informasi apa yang disimpan pada record ChromaDB?,"Berdasarkan konteks, setiap record ChromaDB memiliki **ID, teks, vektor, dan metadata** seperti **doc_id, nomor chunk, kategori, atau source_path**.","[Source1:vector_store, chunk0]
+Vector database menyimpan embedding bersama dokumen dan metadata. ChromaDB dapat menyimpan collection secara persisten pada direktori lokal sehingga data tetap ada setelah program berhenti. Setiap record memiliki ID, teks, vektor, dan metadata seperti doc_id, nomor chunk, kategori, atau source_path. Metadata filter membatasi pencarian ke record yang memenuhi kondisi tertentu, misalnya hanya dokumen dengan kategori tutorial
+
+---
+
+[Source2:retrieval, chunk0]
+Retrieval mengubah pertanyaan menjadi embedding lalu mencari vektor dokumen yang paling dekat. Sistem mengambil top-k hasil dengan skor tertinggi dan dapat menerapkan metadata filter sebelum hasil diberikan ke tahap berikutnya. Precision@k mengukur proporsi hasil teratas yang relevan: jumlah hasil relevan pada posisi k teratas dibagi k. Sebagai contoh, jika dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3
+
+---
+
+[Source3:chunking, chunk1]
+ng tidak hilang ketika batas potongan jatuh di tengah pembahasanUkuran chunk yang lebih kecil memberi hasil pencarian yang lebih spesifik, sedangkan ukuran yang lebih besar mempertahankan lebih banyak konteks.","Record menyimpan ID, teks, vektor, dan metadata seperti doc_id, nomor chunk, kategori, atau source_path.",1.0,1.0,1.0
+Apa manfaat penyimpanan persisten ChromaDB?,"Manfaat penyimpanan persisten ChromaDB adalah data tetap ada setelah program berhenti, karena collection dapat disimpan secara persisten pada direktori lokal.","[Source1:vector_store, chunk0]
+Vector database menyimpan embedding bersama dokumen dan metadata. ChromaDB dapat menyimpan collection secara persisten pada direktori lokal sehingga data tetap ada setelah program berhenti. Setiap record memiliki ID, teks, vektor, dan metadata seperti doc_id, nomor chunk, kategori, atau source_path. Metadata filter membatasi pencarian ke record yang memenuhi kondisi tertentu, misalnya hanya dokumen dengan kategori tutorial
+
+---
+
+[Source2:chunking, chunk1]
+ng tidak hilang ketika batas potongan jatuh di tengah pembahasanUkuran chunk yang lebih kecil memberi hasil pencarian yang lebih spesifik, sedangkan ukuran yang lebih besar mempertahankan lebih banyak konteks.
+
+---
+
+[Source3:retrieval, chunk0]
+Retrieval mengubah pertanyaan menjadi embedding lalu mencari vektor dokumen yang paling dekat. Sistem mengambil top-k hasil dengan skor tertinggi dan dapat menerapkan metadata filter sebelum hasil diberikan ke tahap berikutnya. Precision@k mengukur proporsi hasil teratas yang relevan: jumlah hasil relevan pada posisi k teratas dibagi k. Sebagai contoh, jika dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3",Collection persisten menyimpan data agar tetap ada setelah program berhenti.,1.0,1.0,1.0
+Bagaimana metadata filter memengaruhi retrieval?,Metadata filter membatasi pencarian ke record yang memenuhi kondisi tertentu—misalnya hanya dokumen dengan kategori tutorial. Filter ini diterapkan sebelum hasil retrieval diberikan ke tahap berikutnya.,"[Source1:retrieval, chunk0]
+Retrieval mengubah pertanyaan menjadi embedding lalu mencari vektor dokumen yang paling dekat. Sistem mengambil top-k hasil dengan skor tertinggi dan dapat menerapkan metadata filter sebelum hasil diberikan ke tahap berikutnya. Precision@k mengukur proporsi hasil teratas yang relevan: jumlah hasil relevan pada posisi k teratas dibagi k. Sebagai contoh, jika dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3
+
+---
+
+[Source2:vector_store, chunk0]
+Vector database menyimpan embedding bersama dokumen dan metadata. ChromaDB dapat menyimpan collection secara persisten pada direktori lokal sehingga data tetap ada setelah program berhenti. Setiap record memiliki ID, teks, vektor, dan metadata seperti doc_id, nomor chunk, kategori, atau source_path. Metadata filter membatasi pencarian ke record yang memenuhi kondisi tertentu, misalnya hanya dokumen dengan kategori tutorial
+
+---
+
+[Source3:retrieval, chunk1]
+ka dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3Retrieval yang baik menempatkan sumber yang benar pada peringkat tinggi, bukan sekadar mengembalikan banyak dokumen.",Metadata filter membatasi pencarian ke record yang memenuhi kondisi metadata tertentu.,1.0,0.9,1.0
+Metrik jarak apa yang dapat digunakan collection Chroma?,Cosine distance.,"[Source1:vector_store, chunk0]
+Vector database menyimpan embedding bersama dokumen dan metadata. ChromaDB dapat menyimpan collection secara persisten pada direktori lokal sehingga data tetap ada setelah program berhenti. Setiap record memiliki ID, teks, vektor, dan metadata seperti doc_id, nomor chunk, kategori, atau source_path. Metadata filter membatasi pencarian ke record yang memenuhi kondisi tertentu, misalnya hanya dokumen dengan kategori tutorial
+
+---
+
+[Source2:vector_store, chunk1]
+ondisi tertentu, misalnya hanya dokumen dengan kategori tutorialCollection juga menentukan jarak yang digunakan untuk membandingkan vektor, contohnya cosine distance.
+
+---
+
+[Source3:chunking, chunk1]
+ng tidak hilang ketika batas potongan jatuh di tengah pembahasanUkuran chunk yang lebih kecil memberi hasil pencarian yang lebih spesifik, sedangkan ukuran yang lebih besar mempertahankan lebih banyak konteks.",Collection Chroma dapat menggunakan cosine distance.,1.0,0.6,1.0
+Bagaimana retrieval memilih dokumen untuk sebuah query?,"Retrieval mengubah pertanyaan menjadi **embedding**, lalu mencari **vektor dokumen yang paling dekat**. Sistem mengambil **top-k hasil dengan skor tertinggi** dan dapat menerapkan **metadata filter** sebelum hasil diberikan ke tahap berikutnya. Retrieval yang baik menempatkan sumber yang benar pada peringkat tinggi, bukan sekadar mengembalikan banyak dokumen.","[Source1:retrieval, chunk0]
+Retrieval mengubah pertanyaan menjadi embedding lalu mencari vektor dokumen yang paling dekat. Sistem mengambil top-k hasil dengan skor tertinggi dan dapat menerapkan metadata filter sebelum hasil diberikan ke tahap berikutnya. Precision@k mengukur proporsi hasil teratas yang relevan: jumlah hasil relevan pada posisi k teratas dibagi k. Sebagai contoh, jika dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3
+
+---
+
+[Source2:retrieval, chunk1]
+ka dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3Retrieval yang baik menempatkan sumber yang benar pada peringkat tinggi, bukan sekadar mengembalikan banyak dokumen.
+
+---
+
+[Source3:vector_store, chunk1]
+ondisi tertentu, misalnya hanya dokumen dengan kategori tutorialCollection juga menentukan jarak yang digunakan untuk membandingkan vektor, contohnya cosine distance.","Retrieval membuat embedding query, mencari vektor dokumen terdekat, lalu mengambil hasil top-k.",1.0,0.95,1.0
+Bagaimana Precision@3 dihitung?,"Precision@3 dihitung dengan membagi jumlah hasil relevan pada 3 posisi teratas dengan 3. Contoh: jika dua dari tiga dokumen teratas relevan, maka Precision@3 = 2/3.","[Source1:retrieval, chunk1]
+ka dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3Retrieval yang baik menempatkan sumber yang benar pada peringkat tinggi, bukan sekadar mengembalikan banyak dokumen.
+
+---
+
+[Source2:retrieval, chunk0]
+Retrieval mengubah pertanyaan menjadi embedding lalu mencari vektor dokumen yang paling dekat. Sistem mengambil top-k hasil dengan skor tertinggi dan dapat menerapkan metadata filter sebelum hasil diberikan ke tahap berikutnya. Precision@k mengukur proporsi hasil teratas yang relevan: jumlah hasil relevan pada posisi k teratas dibagi k. Sebagai contoh, jika dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3
+
+---
+
+[Source3:generation, chunk1]
+elevansinya terhadap pertanyaan sebelum konteks dikirim ke modelKualitas jawaban bergantung pada mutu sumber yang ditemukan dan kejelasan instruksi prompt.",Precision@3 adalah jumlah hasil relevan pada tiga posisi teratas dibagi tiga.,1.0,1.0,1.0
+Apa tujuan mengambil hasil top-k?,I don't have enough information to answer that.,"[Source1:retrieval, chunk0]
+Retrieval mengubah pertanyaan menjadi embedding lalu mencari vektor dokumen yang paling dekat. Sistem mengambil top-k hasil dengan skor tertinggi dan dapat menerapkan metadata filter sebelum hasil diberikan ke tahap berikutnya. Precision@k mengukur proporsi hasil teratas yang relevan: jumlah hasil relevan pada posisi k teratas dibagi k. Sebagai contoh, jika dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3
+
+---
+
+[Source2:retrieval, chunk1]
+ka dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3Retrieval yang baik menempatkan sumber yang benar pada peringkat tinggi, bukan sekadar mengembalikan banyak dokumen.
+
+---
+
+[Source3:chunking, chunk1]
+ng tidak hilang ketika batas potongan jatuh di tengah pembahasanUkuran chunk yang lebih kecil memberi hasil pencarian yang lebih spesifik, sedangkan ukuran yang lebih besar mempertahankan lebih banyak konteks.",Top-k memilih sejumlah hasil dengan skor tertinggi untuk diberikan ke tahap berikutnya.,0.1,0.0,1.0
+Apa yang harus dilakukan model RAG saat konteks tidak cukup?,Model harus menyatakan bahwa informasi tidak cukup dan tidak mengarang fakta; jawaban harus berdasarkan konteks saja.,"[Source1:generation, chunk0]
+Pada tahap generation, model bahasa menerima pertanyaan bersama konteks hasil retrieval. Prompt sebaiknya meminta model menjawab berdasarkan konteks saja, menyatakan jika informasi tidak cukup, dan tidak mengarang fakta. Label sumber dapat disertakan pada setiap chunk agar jawaban bisa mengutip dokumen asal. Reranking dapat menyusun ulang kandidat berdasarkan relevansinya terhadap pertanyaan sebelum konteks dikirim ke model
+
+---
+
+[Source2:generation, chunk1]
+elevansinya terhadap pertanyaan sebelum konteks dikirim ke modelKualitas jawaban bergantung pada mutu sumber yang ditemukan dan kejelasan instruksi prompt.
+
+---
+
+[Source3:chunking, chunk1]
+ng tidak hilang ketika batas potongan jatuh di tengah pembahasanUkuran chunk yang lebih kecil memberi hasil pencarian yang lebih spesifik, sedangkan ukuran yang lebih besar mempertahankan lebih banyak konteks.",Model harus menyatakan bahwa informasi tidak cukup dan tidak mengarang fakta.,1.0,1.0,1.0
+Mengapa prompt perlu menyertakan label sumber?,Prompt perlu menyertakan label sumber pada setiap chunk **agar jawaban bisa mengutip dokumen asal**.,"[Source1:generation, chunk0]
+Pada tahap generation, model bahasa menerima pertanyaan bersama konteks hasil retrieval. Prompt sebaiknya meminta model menjawab berdasarkan konteks saja, menyatakan jika informasi tidak cukup, dan tidak mengarang fakta. Label sumber dapat disertakan pada setiap chunk agar jawaban bisa mengutip dokumen asal. Reranking dapat menyusun ulang kandidat berdasarkan relevansinya terhadap pertanyaan sebelum konteks dikirim ke model
+
+---
+
+[Source2:generation, chunk1]
+elevansinya terhadap pertanyaan sebelum konteks dikirim ke modelKualitas jawaban bergantung pada mutu sumber yang ditemukan dan kejelasan instruksi prompt.
+
+---
+
+[Source3:retrieval, chunk1]
+ka dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3Retrieval yang baik menempatkan sumber yang benar pada peringkat tinggi, bukan sekadar mengembalikan banyak dokumen.",Label sumber membantu model mengutip dokumen asal informasi.,0.9,1.0,1.0
+Apa yang dilakukan reranking sebelum generation?,Reranking menyusun ulang kandidat berdasarkan relevansinya terhadap pertanyaan sebelum konteks dikirim ke model pada tahap generation.,"[Source1:generation, chunk0]
+Pada tahap generation, model bahasa menerima pertanyaan bersama konteks hasil retrieval. Prompt sebaiknya meminta model menjawab berdasarkan konteks saja, menyatakan jika informasi tidak cukup, dan tidak mengarang fakta. Label sumber dapat disertakan pada setiap chunk agar jawaban bisa mengutip dokumen asal. Reranking dapat menyusun ulang kandidat berdasarkan relevansinya terhadap pertanyaan sebelum konteks dikirim ke model
+
+---
+
+[Source2:retrieval, chunk0]
+Retrieval mengubah pertanyaan menjadi embedding lalu mencari vektor dokumen yang paling dekat. Sistem mengambil top-k hasil dengan skor tertinggi dan dapat menerapkan metadata filter sebelum hasil diberikan ke tahap berikutnya. Precision@k mengukur proporsi hasil teratas yang relevan: jumlah hasil relevan pada posisi k teratas dibagi k. Sebagai contoh, jika dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3
+
+---
+
+[Source3:retrieval, chunk1]
+ka dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3Retrieval yang baik menempatkan sumber yang benar pada peringkat tinggi, bukan sekadar mengembalikan banyak dokumen.",Reranking menyusun chunk kandidat berdasarkan relevansinya sebelum konteks dikirim ke model.,1.0,1.0,1.0
+Apa yang menentukan kualitas jawaban dalam pipeline RAG?,"Kualitas jawaban dalam pipeline RAG bergantung pada **mutu sumber yang ditemukan** dan **kejelasan instruksi prompt**. Pada tahap generation, prompt sebaiknya meminta model menjawab berdasarkan konteks saja, menyatakan jika informasi tidak cukup, dan tidak mengarang fakta.","[Source1:generation, chunk1]
+elevansinya terhadap pertanyaan sebelum konteks dikirim ke modelKualitas jawaban bergantung pada mutu sumber yang ditemukan dan kejelasan instruksi prompt.
+
+---
+
+[Source2:generation, chunk0]
+Pada tahap generation, model bahasa menerima pertanyaan bersama konteks hasil retrieval. Prompt sebaiknya meminta model menjawab berdasarkan konteks saja, menyatakan jika informasi tidak cukup, dan tidak mengarang fakta. Label sumber dapat disertakan pada setiap chunk agar jawaban bisa mengutip dokumen asal. Reranking dapat menyusun ulang kandidat berdasarkan relevansinya terhadap pertanyaan sebelum konteks dikirim ke model
+
+---
+
+[Source3:retrieval, chunk0]
+Retrieval mengubah pertanyaan menjadi embedding lalu mencari vektor dokumen yang paling dekat. Sistem mengambil top-k hasil dengan skor tertinggi dan dapat menerapkan metadata filter sebelum hasil diberikan ke tahap berikutnya. Precision@k mengukur proporsi hasil teratas yang relevan: jumlah hasil relevan pada posisi k teratas dibagi k. Sebagai contoh, jika dua dari tiga dokumen teratas relevan, Precision@3 adalah 2/3",Kualitas jawaban bergantung pada mutu sumber yang ditemukan dan kejelasan instruksi prompt.,1.0,0.8,1.0
+Apakah embedding langsung memberikan jawaban?,"Tidak. Embedding bukan jawaban, melainkan representasi numerik teks dalam bentuk vektor yang membantu pencarian berdasarkan makna.","[Source1:embeddings, chunk1]
+membandingkan arah vektor untuk memperkirakan kemiripan semantikEmbedding bukan jawaban, melainkan representasi yang membantu pencarian berdasarkan makna.
+
+---
+
+[Source2:embeddings, chunk0]
+Embedding adalah representasi numerik dari teks dalam bentuk vektor. Teks dengan makna serupa diharapkan memiliki vektor yang berdekatan meskipun kata-katanya berbeda. Sistem membuat embedding untuk setiap chunk dokumen dan juga untuk pertanyaan pengguna. Kedua jenis embedding harus memakai model yang kompatibel agar dimensinya cocok. Cosine similarity dapat membandingkan arah vektor untuk memperkirakan kemiripan semantik
+
+---
+
+[Source3:generation, chunk0]
+Pada tahap generation, model bahasa menerima pertanyaan bersama konteks hasil retrieval. Prompt sebaiknya meminta model menjawab berdasarkan konteks saja, menyatakan jika informasi tidak cukup, dan tidak mengarang fakta. Label sumber dapat disertakan pada setiap chunk agar jawaban bisa mengutip dokumen asal. Reranking dapat menyusun ulang kandidat berdasarkan relevansinya terhadap pertanyaan sebelum konteks dikirim ke model","Tidak. Embedding adalah representasi teks untuk membantu pencarian, bukan jawaban itu sendiri.",1.0,1.0,1.0

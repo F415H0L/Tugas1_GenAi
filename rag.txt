@@ -1,0 +1,1 @@
+RAG adalah Retrieval-Augmented Generation. Sistem mengambil informasi relevan dari dokumen, lalu menggunakan informasi itu untuk menyusun jawaban. Komponen utamanya adalah retriever dan generator.
