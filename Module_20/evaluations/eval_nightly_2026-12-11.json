@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-12-11T10:06:49.386407+00:00",
+  "summary": {
+    "faithfulness": 1.0,
+    "relevance": 1.0,
+    "hallucination": 0.0,
+    "conciseness": 1.0,
+    "n": 0
+  },
+  "details": []
+}
